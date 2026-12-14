@@ -19,23 +19,26 @@ jobs:
 
       - name: Montar o projeto Android
         run: |
-          mkdir www
-          cp index.html www/
-          npm init -y
+          JOGO=index.html
+          [ -f "$JOGO" ] || JOGO=$(find . -name '*.html' | head -n 1)
+          if [ -z "$JOGO" ]; then echo "ERRO: envie o arquivo index.html"; exit 1; fi
+          mkdir -p app/www
+          cp "$JOGO" app/www/index.html
+          cd app
+          echo '{"name":"meuapp","version":"1.0.0"}' > package.json
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 three@0.128.0
-          # coloca o three.js dentro do app, para o jogo abrir sem internet
           cp node_modules/three/build/three.min.js www/
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' www/index.html
-          npx cap init "Ultimo Farol" com.exemplo.ultimofarol --web-dir www
+          npx cap init "Meu App" com.exemplo.meuapp --web-dir www
           npx cap add android
 
       - name: Compilar
         run: |
-          cd android
+          cd app/android
           chmod +x gradlew
           ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ultimo-farol-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: meu-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
